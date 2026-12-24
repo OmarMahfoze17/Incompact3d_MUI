@@ -227,19 +227,12 @@ contains
          point_z = real((k+xstart(3)-1-1),mytype)*grdSpce(3) + dataOrgShft(3)
          ! if (xLoc==xlx)write(*,*) "MUI domain ",trim(domainName)," is Receivinfg at location", point_x, point_y, point_z
 
-         ! call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "velocity"//c_null_char, point_x, point_y, &
-         ! point_z, t* timeScale, spatial_sampler, temporal_sampler, temp)
+         call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "velocity"//c_null_char, point_x, point_y, &
+         point_z, t* timeScale, spatial_sampler, temporal_sampler, temp)
 
-         call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "ux"//c_null_char, point_x, point_y, &
-         point_z, t* timeScale, spatial_sampler, temporal_sampler, bxx(j,k))
-         call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "uy"//c_null_char, point_x, point_y, &
-         point_z, t* timeScale, spatial_sampler, temporal_sampler, bxy(j,k))
-         call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "uz"//c_null_char, point_x, point_y, &
-         point_z, t* timeScale, spatial_sampler, temporal_sampler, bxz(j,k))
-
-         ! bxx(j,k) = temp(1) 
-         ! bxy(j,k) = temp(2)
-         ! bxz(j,k) = temp(3)
+         bxx(j,k) = temp(1) 
+         bxy(j,k) = temp(2)
+         bxz(j,k) = temp(3)
 
 
       end do
@@ -299,18 +292,11 @@ subroutine pushMUI(ux1, uy1, uz1)
                   temp(1) = ux1(i,j,k)
                   temp(2) = uy1(i,j,k)
                   temp(3) = uz1(i,j,k)
-                  call mui_push_3d_f(uniface_pointers_3d(pushInterfacefsID)%ptr, "ux"//c_null_char, dataLoc(1), &
-                  dataLoc(2) , dataLoc(3), ux1(i,j,k))
-                  call mui_push_3d_f(uniface_pointers_3d(pushInterfacefsID)%ptr, "uy"//c_null_char, dataLoc(1), &
-                  dataLoc(2) , dataLoc(3), uy1(i,j,k))
-                  call mui_push_3d_f(uniface_pointers_3d(pushInterfacefsID)%ptr, "uz"//c_null_char, dataLoc(1), &
-                  dataLoc(2) , dataLoc(3), uz1(i,j,k))
-
                   ! if (dataLoc(1)==50.0)write(*,*) "MUI domain ",trim(domainName)," is sending at location", dataLoc(1), dataLoc(2) , dataLoc(3)
-                  ! call mui_push_3d_vector(uniface_pointers_3d(pushInterfacefsID)%ptr, "velocity"//c_null_char, dataLoc(1), &
-                  ! dataLoc(2) , dataLoc(3), temp)
+                  call mui_push_3d_vector(uniface_pointers_3d(pushInterfacefsID)%ptr, "velocity"//c_null_char, dataLoc(1), &
+                  dataLoc(2) , dataLoc(3), temp)
             
-                  ! if (i==50.and.k==50 .and. j==20 .and. nrank==0) write(*,*) "From ",trim(domainName),' push at ', dataLoc(1), dataLoc(2) , dataLoc(3),ux1(i,j,k),uy1(i,j,k),uz1(i,j,k)
+                  if (i==50.and.k==50 .and. j==20 .and. nrank==0) write(*,*) "From ",trim(domainName),' push at ', dataLoc(1), dataLoc(2) , dataLoc(3),ux1(i,j,k),uy1(i,j,k),uz1(i,j,k)
                   ! if(trim(domainName)=='RightDomain') then
                   !  write(*,*) "From ",trim(domainName),' push at ', dataLoc(1), dataLoc(2) , dataLoc(3)
                   ! stop

@@ -104,16 +104,9 @@ contains
             dataLoc(3) = real((k+xstart(3)-1-1),mytype)*grdSpce(3)
 
             dataLoc = dataLoc * spatialScale + dataOrgShft
-            call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "ux"//c_null_char, dataLoc(1), dataLoc(2), &
-            dataLoc(3), cplTime, spatial_sampler, temporal_sampler, temp(1))
-            call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "uy"//c_null_char, dataLoc(1), dataLoc(2), &
-            dataLoc(3), cplTime, spatial_sampler, temporal_sampler, temp(2))
-            call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "uz"//c_null_char, dataLoc(1), dataLoc(2), &
-            dataLoc(3), cplTime, spatial_sampler, temporal_sampler, temp(3))
-
             ! if (Loc==xlx)write(*,*) "MUI domain ",trim(domainName)," is Receivinfg at location", point_x, point_y, point_z
-            ! call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "velocity"//c_null_char, dataLoc(1), dataLoc(2), &
-            ! dataLoc(3), cplTime, spatial_sampler, temporal_sampler, temp)
+            call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "velocity"//c_null_char, dataLoc(1), dataLoc(2), &
+            dataLoc(3), cplTime, spatial_sampler, temporal_sampler, temp)
 
 
             ux1(i,j,k)=temp(1)+(two*noiseX(i,j,k)-one)*init_noise*um
@@ -451,24 +444,15 @@ contains
                dataLoc(1) = Loc
                dataLoc(2) = yp(j+xstart(2)-1) 
                dataLoc(3) = real((k+xstart(3)-1-1),mytype)*grdSpce(3)
+              !  write(*,*) "Here XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX 1111", k,j
                dataLoc = dataLoc * spatialScale + dataOrgShft
-               call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "ux"//c_null_char, dataLoc(1), dataLoc(2), &
-               dataLoc(3), cplTime, spatial_sampler, temporal_sampler, bx(j,k))
-               call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "uy"//c_null_char, dataLoc(1), dataLoc(2), &
-               dataLoc(3), cplTime, spatial_sampler, temporal_sampler, by(j,k))
-               call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "uz"//c_null_char, dataLoc(1), dataLoc(2), &
-               dataLoc(3), cplTime, spatial_sampler, temporal_sampler, bz(j,k))
-
-               if (k==2 .and. j==2 .and. nrank==0 .and. Loc==0.0_mytype) write(*,*) trim(domainName), "single ", cplTime, dataLoc(1), dataLoc(2), dataLoc(3), bx(j,k), by(j,k), bz(j,k)
                ! if (Loc==xlx)write(*,*) "MUI domain ",trim(domainName)," is Receivinfg at location", point_x, point_y, point_z
-              !  call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "velocity"//c_null_char, dataLoc(1), dataLoc(2), &
-              !  dataLoc(3), cplTime, spatial_sampler, temporal_sampler, temp)
-              !  bx(j,k) = temp(1)
-              !  by(j,k) = temp(2)
-              !  bz(j,k) = temp(3)
-
-
-              !  if (k==2 .and. j==2 .and. nrank==0 .and. Loc==0.0_mytype) write(*,*) trim(domainName), cplTime, dataLoc(1), dataLoc(2), dataLoc(3), bx(j,k), by(j,k), bz(j,k)
+               call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "velocity"//c_null_char, dataLoc(1), dataLoc(2), &
+               dataLoc(3), cplTime, spatial_sampler, temporal_sampler, temp)
+               bx(j,k) = temp(1)
+               by(j,k) = temp(2)
+               bz(j,k) = temp(3)
+               if (k==2 .and. j==2 .and. nrank==0 .and. Loc==0.0_mytype) write(*,*) trim(domainName), cplTime, dataLoc(1), dataLoc(2), dataLoc(3), bx(j,k), by(j,k), bz(j,k)
 
             end do
          end do
@@ -485,18 +469,12 @@ contains
 
                dataLoc = dataLoc * spatialScale + dataOrgShft
                ! if (Loc==xlx)write(*,*) "MUI domain ",trim(domainName)," is Receivinfg at location", point_x, point_y, point_z
-               call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "ux"//c_null_char, dataLoc(1), dataLoc(2), &
-               dataLoc(3), cplTime, spatial_sampler, temporal_sampler, bx(i,k))
-               call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "uy"//c_null_char, dataLoc(1), dataLoc(2), &
-               dataLoc(3), cplTime, spatial_sampler, temporal_sampler, by(i,k))
-               call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "uz"//c_null_char, dataLoc(1), dataLoc(2), &
-               dataLoc(3), cplTime, spatial_sampler, temporal_sampler, bz(i,k))
 
-              !  call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "velocity"//c_null_char, dataLoc(1), dataLoc(2), &
-              !  dataLoc(3), cplTime, spatial_sampler, temporal_sampler, temp)
-              !  bx(i,k) = temp(1)
-              !  by(i,k) = temp(2)
-              !  bz(i,k) = temp(3)
+               call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "velocity"//c_null_char, dataLoc(1), dataLoc(2), &
+               dataLoc(3), cplTime, spatial_sampler, temporal_sampler, temp)
+               bx(i,k) = temp(1)
+               by(i,k) = temp(2)
+               bz(i,k) = temp(3)
 
             end do
          end do
@@ -514,19 +492,14 @@ contains
 
                dataLoc = dataLoc * spatialScale + dataOrgShft
                ! if (Loc==xlx)write(*,*) "MUI domain ",trim(domainName)," is Receivinfg at location", point_x, point_y, point_z
-               call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "ux"//c_null_char, dataLoc(1), dataLoc(2), &
-               dataLoc(3), cplTime, spatial_sampler, temporal_sampler, bx(i,j))
-               call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "uy"//c_null_char, dataLoc(1), dataLoc(2), &
-               dataLoc(3), cplTime, spatial_sampler, temporal_sampler, by(i,j))
-               call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "uz"//c_null_char, dataLoc(1), dataLoc(2), &
-               dataLoc(3), cplTime, spatial_sampler, temporal_sampler, bz(i,j))
+
+               call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "velocity"//c_null_char, dataLoc(1), dataLoc(2), &
+               dataLoc(3), cplTime, spatial_sampler, temporal_sampler, temp)
+               bx(i,j) = temp(1) 
+               by(i,j) = temp(2)
+               bz(i,j) = temp(3)
 
 
-              !  call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "velocity"//c_null_char, dataLoc(1), dataLoc(2), &
-              !  dataLoc(3), cplTime, spatial_sampler, temporal_sampler, temp)
-              !  bx(i,j) = temp(1) 
-              !  by(i,j) = temp(2)
-              !  bz(i,j) = temp(3)
             end do
          end do
       ! endif

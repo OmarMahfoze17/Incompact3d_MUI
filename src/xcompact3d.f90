@@ -86,7 +86,7 @@ program xcompact3d
             stop
         endif
         if (itime .le. ifirst+1) then
-         call simu_stats(1) 
+         call simu_stats(1)
          timeMUI_fetch = 0.0
          timeMUI_push = 0.0
         endif
@@ -417,7 +417,7 @@ if (trim(MUIcommandArgs).eq.trim('coupled'))  deallocate(uniface_pointers_3d)
   if (ilesmod.ne.0) then
      if (jles.gt.0) call finalise_explicit_les()
   endif
-    ! pause for 20 sec before terminating the code.
+  ! pause for 20 sec before terminating the code.
   call cpu_time(start)
   do
         call cpu_time(finish)
