@@ -227,12 +227,19 @@ contains
          point_z = real((k+xstart(3)-1-1),mytype)*grdSpce(3) + dataOrgShft(3)
          ! if (xLoc==xlx)write(*,*) "MUI domain ",trim(domainName)," is Receivinfg at location", point_x, point_y, point_z
 
-         call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "velocity"//c_null_char, point_x, point_y, &
-         point_z, t* timeScale, spatial_sampler, temporal_sampler, temp)
+         ! call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "velocity"//c_null_char, point_x, point_y, &
+         ! point_z, t* timeScale, spatial_sampler, temporal_sampler, temp)
 
-         bxx(j,k) = temp(1) 
-         bxy(j,k) = temp(2)
-         bxz(j,k) = temp(3)
+         call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "ux"//c_null_char, point_x, point_y, &
+         point_z, t* timeScale, spatial_sampler, temporal_sampler, bxx(j,k))
+         call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "uy"//c_null_char, point_x, point_y, &
+         point_z, t* timeScale, spatial_sampler, temporal_sampler, bxy(j,k))
+         call mui_fetch(uniface_pointers_3d(fetchInterfacefsID)%ptr, "uz"//c_null_char, point_x, point_y, &
+         point_z, t* timeScale, spatial_sampler, temporal_sampler, bxz(j,k))
+
+         ! bxx(j,k) = temp(1) 
+         ! bxy(j,k) = temp(2)
+         ! bxz(j,k) = temp(3)
 
 
       end do
@@ -274,7 +281,7 @@ subroutine pushMUI(ux1, uy1, uz1)
       grdSpce(2) = yly/(ny-1)
       grdSpce(3) = zlz/(nz-1)
 
-
+      
       !write(*,*) " \\\\\\\\\ 0000000000000 ////////////",trim(domainName),nrank, groupVortLocal
 
       ! stop 
@@ -292,35 +299,42 @@ subroutine pushMUI(ux1, uy1, uz1)
                   temp(1) = ux1(i,j,k)
                   temp(2) = uy1(i,j,k)
                   temp(3) = uz1(i,j,k)
+                  call mui_push_3d_f(uniface_pointers_3d(pushInterfacefsID)%ptr, "ux"//c_null_char, dataLoc(1), &
+                  dataLoc(2) , dataLoc(3), ux1(i,j,k))
+                  call mui_push_3d_f(uniface_pointers_3d(pushInterfacefsID)%ptr, "uy"//c_null_char, dataLoc(1), &
+                  dataLoc(2) , dataLoc(3), uy1(i,j,k))
+                  call mui_push_3d_f(uniface_pointers_3d(pushInterfacefsID)%ptr, "uz"//c_null_char, dataLoc(1), &
+                  dataLoc(2) , dataLoc(3), uz1(i,j,k))
+
                   ! if (dataLoc(1)==50.0)write(*,*) "MUI domain ",trim(domainName)," is sending at location", dataLoc(1), dataLoc(2) , dataLoc(3)
-                  call mui_push_3d_vector(uniface_pointers_3d(pushInterfacefsID)%ptr, "velocity"//c_null_char, dataLoc(1), &
-                  dataLoc(2) , dataLoc(3), temp)
-                  
-                  if (i==50.and.k==50 .and. j==20 .and. nrank==0) write(*,*) "From ",trim(domainName),' push at ', dataLoc(1), dataLoc(2) , dataLoc(3),ux1(i,j,k),uy1(i,j,k),uz1(i,j,k)
+                  ! call mui_push_3d_vector(uniface_pointers_3d(pushInterfacefsID)%ptr, "velocity"//c_null_char, dataLoc(1), &
+                  ! dataLoc(2) , dataLoc(3), temp)
+            
+                  ! if (i==50.and.k==50 .and. j==20 .and. nrank==0) write(*,*) "From ",trim(domainName),' push at ', dataLoc(1), dataLoc(2) , dataLoc(3),ux1(i,j,k),uy1(i,j,k),uz1(i,j,k)
                   ! if(trim(domainName)=='RightDomain') then
                   !  write(*,*) "From ",trim(domainName),' push at ', dataLoc(1), dataLoc(2) , dataLoc(3)
                   ! stop
                   ! endif
                enddo
             enddo
-         enddo  
+         enddo         
       enddo
       call cpu_time(sndTime1)
-
+      
       if (nrank ==0 )  write(*,*) "Sending at ", T* timeScale
 
       call mui_commit_3d_f(uniface_pointers_3d(pushInterfacefsID)%ptr, T* timeScale) 
       
       ! if (iSync ==1 .and.  ) call mui_fetch(uniface_pointers_3d(pushInterfacefsID)%ptr, "tempvalue"//c_null_char, 0.0_mytype,0.0_mytype, &
       ! 0.0_mytype, T-dt*nSyncAhead , spatial_sampler, temporal_sampler, TempValue)
-
+      ! write(*,*) "YYYYYYYYYYYYYYYYYYYYYYYYYYYY",iSync, itime-ifirst
       if (iSync ==1 .and. itime-ifirst .gt. nSyncAhead ) then 
          call mui_fetch_exact_exact_3d_f(uniface_pointers_3d(pushInterfacefsID)%ptr, &
           "tempvalue"//c_null_char, 0.0_mytype,0.0_mytype, 0.0_mytype &
           , (T-dt*nSyncAhead)* timeScale , spatial_sync, temporal_sync, TempValue)
-
+         
          ! call mui_barrier_3d_f(uniface_pointers_3d(pushInterfacefsID)%ptr, real((t-dt*nForget)* timeScale,c_double))
-      
+
          ! call mui_forget_upper_3d_f(uniface_pointers_3d(pushInterfacefsID)%ptr, &
          !       real((t-dt*nSyncAhead)* timeScale,c_double),reset_log)
 

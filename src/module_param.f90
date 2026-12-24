@@ -58,7 +58,7 @@ module variables
   character(:), allocatable, target :: interfaces3d(:)
   character(:), allocatable :: domain3d
   integer :: interfaceDirection(200), interfaceLocation(200)
-  integer :: groupNumb  ! number of data groups to be pushed. The group is defined as a box 
+  integer :: groupNumb ! number of data groups to be pushed. The group is defined as a box 
   integer :: groupVort(200,6)
   integer, allocatable,dimension(:,:) :: groupVortLocal
   !The domain is alwyes start at (0,0,0), but there are cases where 
@@ -81,18 +81,31 @@ module variables
   real(c_double) :: rTempSamp = 1.0_c_double,sigmaTempSamp = 1.0_c_double
   real(c_double) :: tempMeanSampLower,tempMeanSampUpper    !! used by the  temporal mean sampler 
 
+  ! ABSTRACT INTERFACE
+  !    SUBROUTINE MUI_FETCH_FUNS(uniface,attr,point_1,point_2,point_3,t,spatial_sampler, &
+  !     temporal_sampler,value)
+  !      use decomp_2d, only : mytype
+  !      import :: c_ptr,c_char,c_double
+  !     type(c_ptr), intent(in), value :: uniface,spatial_sampler,temporal_sampler
+  !     character(kind=c_char), intent(in) :: attr(*)
+  !     real(kind=c_double), intent(in) :: point_1,point_2,point_3,t
+  !     real(kind=c_double),dimension(3), intent(out) :: value
+  !    END SUBROUTINE MUI_FETCH_FUNS
+  ! END INTERFACE
+  ! PROCEDURE (MUI_FETCH_FUNS), POINTER :: mui_fetch
+
   ABSTRACT INTERFACE
-     SUBROUTINE MUI_FETCH_FUNS(uniface,attr,point_1,point_2,point_3,t,spatial_sampler, &
-      temporal_sampler,value)
-       use decomp_2d, only : mytype
-       import :: c_ptr,c_char,c_double
-      type(c_ptr), intent(in), value :: uniface,spatial_sampler,temporal_sampler
-      character(kind=c_char), intent(in) :: attr(*)
-      real(kind=c_double), intent(in) :: point_1,point_2,point_3,t
-      real(kind=c_double),dimension(3), intent(out) :: value
-     END SUBROUTINE MUI_FETCH_FUNS
-  END INTERFACE
-  PROCEDURE (MUI_FETCH_FUNS), POINTER :: mui_fetch
+  SUBROUTINE MUI_FETCH_FUNS(uniface,attr,point_1,point_2,point_3,t,spatial_sampler, &
+   temporal_sampler,value)
+    use decomp_2d, only : mytype
+    import :: c_ptr,c_char,c_double
+   type(c_ptr), intent(in), value :: uniface,spatial_sampler,temporal_sampler
+   character(kind=c_char), intent(in) :: attr(*)
+   real(kind=c_double), intent(in) :: point_1,point_2,point_3,t
+   real(kind=c_double), intent(out) :: value
+  END SUBROUTINE MUI_FETCH_FUNS
+END INTERFACE
+PROCEDURE (MUI_FETCH_FUNS), POINTER :: mui_fetch
 
   
   

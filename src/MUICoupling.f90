@@ -113,11 +113,10 @@ contains
       
 
    endif
-    return
+   return
   end subroutine MUI_init
   !********************************************************************
-
-  subroutine MUI_initiateSmartSendRecieve ()
+subroutine MUI_initiateSmartSendRecieve ()
 
    use decomp_2d_io
    use param , only : zptwofive
@@ -263,7 +262,8 @@ subroutine MUI_create_sampler()
    enddo
    !!! Set spatial sampler 
    if (trim(sptlSmpType)==trim('exact')) then
-      call mui_create_sampler_exact_3d_vector(spatial_sampler, tolerance)
+      ! call mui_create_sampler_exact_3d_vector(spatial_sampler, tolerance)
+      call mui_create_sampler_exact_3d_f(spatial_sampler, tolerance)
       if (nrank==0) then
          write(*,*) "MUI spatial Sampler is created with: "
          write(*,*)  "     - Type      =", trim(sptlSmpType)
@@ -271,7 +271,8 @@ subroutine MUI_create_sampler()
          write(*,*)  "======================================================="
       endif
    else if (trim(sptlSmpType)==trim('linear')) then
-      call mui_create_sampler_pseudo_n2_linear_3d_vector(spatial_sampler,rSpatialSamp)
+      ! call mui_create_sampler_pseudo_n2_linear_3d_vector(spatial_sampler,rSpatialSamp)
+      call mui_create_sampler_pseudo_n2_linear_3d_f(spatial_sampler,rSpatialSamp)
       if (nrank==0) then
          write(*,*) "MUI spatial Sampler is created with: "
          write(*,*)  "     - Type      =   ", trim(sptlSmpType)
@@ -281,7 +282,8 @@ subroutine MUI_create_sampler()
          write(*,*)  "======================================================="
       endif
    else if (trim(sptlSmpType)==trim('gauss')) then
-      call mui_create_sampler_gauss_3d_vector(spatial_sampler,rSpatialSamp,sigmaSpatialSamp)
+      ! call mui_create_sampler_gauss_3d_vector(spatial_sampler,rSpatialSamp,sigmaSpatialSamp)
+      call mui_create_sampler_gauss_3d_f(spatial_sampler,rSpatialSamp,sigmaSpatialSamp)
       if (nrank==0) then
          write(*,*) "MUI spatial Sampler is created with: "
          write(*,*)  "     - Type      =   ", trim(sptlSmpType)
@@ -398,7 +400,8 @@ subroutine MUI_create_sampler()
       
 
 
-      call mui_create_sampler_gauss_3d_vector(spatial_sampler,rSpatialSamp,sigmaSpatialSamp)
+      ! call mui_create_sampler_gauss_3d_vector(spatial_sampler,rSpatialSamp,sigmaSpatialSamp)
+      call mui_create_sampler_gauss_3d_f(spatial_sampler,rSpatialSamp,sigmaSpatialSamp)
       ! call mui_create_sampler_rbf_3d_f(spatial_sampler,rSpatialSamp,point_x,point_y,point_z &
       !                                   point_count,basisFunc,conservative,smoothFunc, &
       !                                   generateMatrix,TRIM(makedirMString),cutoff,cgSolveTol, &
@@ -442,29 +445,36 @@ subroutine MUI_create_sampler()
 
    ! Set the fetch function 
    if (trim(sptlSmpType)==trim('exact') .and. trim(tmpSmpType)==trim('exact') ) then
-      mui_fetch => mui_fetch_exact_exact_3d_vector
+      ! mui_fetch => mui_fetch_exact_exact_3d_vector
+      mui_fetch => mui_fetch_exact_exact_3d_f
    else if (trim(sptlSmpType)==trim('gauss') .and. trim(tmpSmpType)==trim('exact')) then
-      mui_fetch => mui_fetch_gauss_exact_3d_vector
+      ! mui_fetch => mui_fetch_gauss_exact_3d_vector
+      mui_fetch => mui_fetch_gauss_exact_3d_f
    else if (trim(sptlSmpType)==trim('linear') .and. trim(tmpSmpType)==trim('exact')) then   
-      mui_fetch => mui_fetch_pseudo_n2_linear_exact_3d_vector
-
+      ! mui_fetch => mui_fetch_pseudo_n2_linear_exact_3d_vector
+      mui_fetch => mui_fetch_pseudo_n2_linear_exact_3d_f
 
    elseif (trim(sptlSmpType)==trim('exact') .and. trim(tmpSmpType)==trim('gauss') ) then
-      mui_fetch => mui_fetch_exact_gauss_3d_vector
+      ! mui_fetch => mui_fetch_exact_gauss_3d_vector
+      mui_fetch => mui_fetch_exact_gauss_3d_f
    else if (trim(sptlSmpType)==trim('gauss') .and. trim(tmpSmpType)==trim('gauss')) then
-      mui_fetch => mui_fetch_gauss_gauss_3d_vector
+      ! mui_fetch => mui_fetch_gauss_gauss_3d_vector
+      mui_fetch => mui_fetch_gauss_gauss_3d_f
    else if (trim(sptlSmpType)==trim('linear') .and. trim(tmpSmpType)==trim('gauss')) then   
-      mui_fetch => mui_fetch_pseudo_n2_linear_gauss_3d_vector
-
+      ! mui_fetch => mui_fetch_pseudo_n2_linear_gauss_3d_vector
+      mui_fetch => mui_fetch_pseudo_n2_linear_gauss_3d_f
    else if (trim(sptlSmpType)==trim('rbf') .and. trim(tmpSmpType)==trim('gauss')) then
-      mui_fetch => mui_fetch_gauss_gauss_3d_vector
-
+      ! mui_fetch => mui_fetch_gauss_gauss_3d_vector
+      mui_fetch => mui_fetch_gauss_gauss_3d_f
    elseif (trim(sptlSmpType)==trim('exact') .and. trim(tmpSmpType)==trim('mean') ) then
-      mui_fetch => mui_fetch_exact_mean_3d_vector
+      ! mui_fetch => mui_fetch_exact_mean_3d_vector
+      mui_fetch => mui_fetch_exact_mean_3d_f
    else if (trim(sptlSmpType)==trim('gauss') .and. trim(tmpSmpType)==trim('mean')) then
-      mui_fetch => mui_fetch_gauss_mean_3d_vector
+      ! mui_fetch => mui_fetch_gauss_mean_3d_vector
+      mui_fetch => mui_fetch_gauss_mean_3d_f
    else if (trim(sptlSmpType)==trim('linear') .and. trim(tmpSmpType)==trim('mean')) then   
-      mui_fetch => mui_fetch_pseudo_n2_linear_mean_3d_vector
+      ! mui_fetch => mui_fetch_pseudo_n2_linear_mean_3d_vector
+      mui_fetch => mui_fetch_pseudo_n2_linear_mean_3d_f
 
 
 

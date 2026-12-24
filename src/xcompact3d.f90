@@ -50,34 +50,34 @@ program xcompact3d
       if (trim(MUIcommandArgs).eq.trim('coupled')) then
          
          if (sendReceiveMode==0) then ! No Sending 
-         call cpu_time(tstartMUI)
-            call boundary_conditions(rho1,ux1,uy1,uz1,phi1,ep1)
+            call cpu_time(tstartMUI)
+               call boundary_conditions(rho1,ux1,uy1,uz1,phi1,ep1)
             call cpu_time(tBCMUI)
             timeMUI_fetch=timeMUI_fetch+(tBCMUI-tstartMUI)
             timeMUI_fetch_inst=(tBCMUI-tstartMUI)
         else if (sendReceiveMode==1) then ! Receive first 
 
             call cpu_time(tstartMUI)
-            call boundary_conditions(rho1,ux1,uy1,uz1,phi1,ep1)
+               call boundary_conditions(rho1,ux1,uy1,uz1,phi1,ep1)
             call cpu_time(tBCMUI)
             timeMUI_fetch=timeMUI_fetch+(tBCMUI-tstartMUI)
             timeMUI_fetch_inst=(tBCMUI-tstartMUI)
 
             call cpu_time(tBCMUI)
-            call pushMUI(ux1, uy1, uz1)
+               call pushMUI(ux1, uy1, uz1)
             call cpu_time(tPushMUI)
             timeMUI_push=timeMUI_push+(tPushMUI-tBCMUI)
             timeMUI_push_inst=(tPushMUI-tBCMUI)
 
         else if (sendReceiveMode==2) then  ! push first 
             call cpu_time(tstartMUI)
-            call pushMUI(ux1, uy1, uz1)
+               call pushMUI(ux1, uy1, uz1)
             call cpu_time(tPushMUI)
             timeMUI_push=timeMUI_push+(tPushMUI-tstartMUI)
             timeMUI_push_inst=(tPushMUI-tstartMUI)
 
             call cpu_time(tPushMUI)
-            call boundary_conditions(rho1,ux1,uy1,uz1,phi1,ep1)
+               call boundary_conditions(rho1,ux1,uy1,uz1,phi1,ep1)
             call cpu_time(tBCMUI)
             timeMUI_fetch=timeMUI_fetch+(tBCMUI-tPushMUI)
             timeMUI_fetch_inst=(tBCMUI-tPushMUI)
@@ -86,7 +86,7 @@ program xcompact3d
             stop
         endif
         if (itime .le. ifirst+1) then
-         call simu_stats(1)
+         call simu_stats(1) 
          timeMUI_fetch = 0.0
          timeMUI_push = 0.0
         endif
@@ -132,6 +132,27 @@ program xcompact3d
 
      enddo !! End sub timesteps
 
+! #ifdef MUI_COUPLING
+!       ! Set the order of the coupling operations
+!       if (trim(MUIcommandArgs).eq.trim('coupled')) then
+!          call cpu_time(tstartMUI)
+!         if (sendReceiveMode==1) then ! Receive first 
+!             call pushMUI(ux1, uy1, uz1)
+!         else if (sendReceiveMode==2) then  ! push first 
+!             call boundary_conditions(rho1,ux1,uy1,uz1,phi1,ep1)            
+!         else 
+!             write(*,*) "Wrong selction of sendReceiveMode to ", sendReceiveMode
+!             stop
+!         endif
+!         call cpu_time(tBCMUI)
+!         timeMUI_1=timeMUI_1+tBCMUI-tstartMUI
+!         if (nrank==0) write(*,*) trim(domainName)," : MUI comunication time in Domain  is : ", timeMUI_1, " seconds"
+!       else
+!          call boundary_conditions(rho1,ux1,uy1,uz1,phi1,ep1)
+!       endif
+! #else
+!       call boundary_conditions(rho1,ux1,uy1,uz1,phi1,ep1)
+! #endif
      call restart(ux1,uy1,uz1,dux1,duy1,duz1,ep1,pp3(:,:,:,1),phi1,dphi1,px1,py1,pz1,rho1,drho1,mu1,1)
      if (nrank==0) write(*,*) trim(domainName)," : MUI inst comunication time is Fetch/push : ", &
       timeMUI_fetch_inst,"/", timeMUI_push_inst, " seconds"
@@ -396,7 +417,7 @@ if (trim(MUIcommandArgs).eq.trim('coupled'))  deallocate(uniface_pointers_3d)
   if (ilesmod.ne.0) then
      if (jles.gt.0) call finalise_explicit_les()
   endif
-  ! pause for 20 sec before terminating the code.
+    ! pause for 20 sec before terminating the code.
   call cpu_time(start)
   do
         call cpu_time(finish)

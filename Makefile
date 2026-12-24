@@ -88,7 +88,7 @@ endif
 OPT := -I$(SRCDIR) -I$(DECOMPDIR) $(FFLAGS)
 LINKOPT := $(FFLAGS)
 
-MUI_CPL := -I$(MUI_FORTRAN_PATH) -L$(MUI_FORTRAN_PATH) -lMUI_Fortran_wrapper -lstdc++ -lmpi_cxx -Wl,-rpath,$(MUI_FORTRAN_PATH)
+MUI_CPL := -I$(MUI_FORTRAN_PATH) -L$(MUI_FORTRAN_PATH) -lMUI_Fortran_wrapper -lstdc++  -Wl,-rpath,$(MUI_FORTRAN_PATH)
 LIBIO :=
 ADIOS2DIR :=
 ifeq ($(IO),adios2)
